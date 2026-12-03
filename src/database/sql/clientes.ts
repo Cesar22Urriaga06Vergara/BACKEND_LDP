@@ -1,0 +1,1 @@
+export default "CREATE TABLE IF NOT EXISTS `clientes` (\n  `id` int unsigned NOT NULL AUTO_INCREMENT,\n  PRIMARY KEY (`id`),\n  `clave` varchar(64) NOT NULL,\n  `nombre` varchar(200) NOT NULL,\n  `nit` varchar(32) NULL,\n  UNIQUE KEY `uq_clientes_1` (`clave`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";

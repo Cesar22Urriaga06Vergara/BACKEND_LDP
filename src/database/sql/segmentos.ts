@@ -1,0 +1,1 @@
+export default "CREATE TABLE IF NOT EXISTS `segmentos` (\n  `id` int unsigned NOT NULL AUTO_INCREMENT,\n  PRIMARY KEY (`id`),\n  `codigo` varchar(40) NOT NULL,\n  UNIQUE KEY `uq_segmentos_1` (`codigo`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";

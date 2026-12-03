@@ -1,0 +1,1 @@
+export default "CREATE TABLE IF NOT EXISTS `rutas` (\n  `id` int unsigned NOT NULL AUTO_INCREMENT,\n  PRIMARY KEY (`id`),\n  `nombre` varchar(160) NOT NULL,\n  `fecha` date NOT NULL,\n  `programada_por` int unsigned NOT NULL,\n  CONSTRAINT `fk_rutas_1` FOREIGN KEY (`programada_por`) REFERENCES `actores` (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";

@@ -1,0 +1,38 @@
+{
+  "name": "sterinova-ldp-backend",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/http.test.js dist/modules/acceso/session.test.js",
+    "dev": "npm run build && npm start",
+    "start": "node dist/main.js",
+    "migrate": "npm run build && typeorm migration:run -d dist/database/data-source.js",
+    "import:catalogo": "npm run build && node dist/database/import-catalogo.js",
+    "crear:actor": "npm run build && node dist/database/crear-actor.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/platform-express": "^11.1.0",
+    "@nestjs/typeorm": "^11.0.0",
+    "dotenv": "^17.0.0",
+    "exceljs": "^4.4.0",
+    "mysql2": "^3.15.0",
+    "pdf-lib": "^1.17.1",
+    "pdfkit": "^0.17.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typeorm": "~0.3.28",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pdfkit": "^0.17.0",
+    "typescript": "~5.9.0"
+  }
+}
