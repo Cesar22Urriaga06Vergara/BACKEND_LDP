@@ -3,9 +3,15 @@ import { describe, it } from 'node:test';
 import { BadRequestException, ConflictException, PreconditionFailedException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 import { z } from 'zod';
-import { integrity, parse, quantity, requireVersion } from './http';
+import { integrity, pagination, parse, quantity, requireVersion } from './http';
 
 describe('http helpers', () => {
+  it('pagination aplica valores por defecto y rechaza fuera de rango', () => {
+    assert.deepEqual(pagination({}), { limit: 50, offset: 0 });
+    assert.deepEqual(pagination({ limit: '25', offset: '50' }), { limit: 25, offset: 50 });
+    assert.throws(() => pagination({ limit: '201' }), BadRequestException);
+    assert.throws(() => pagination({ offset: '-1' }), BadRequestException);
+  });
   it('parse valida esquemas válidos y rechaza inválidos con 400', () => {
     const schema = z.strictObject({ cantidad: quantity });
     assert.deepEqual(parse(schema, { cantidad: '12.500' }), { cantidad: '12.500' });

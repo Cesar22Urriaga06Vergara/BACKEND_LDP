@@ -8,6 +8,13 @@ export const quantity = z.string().regex(/^\d{1,10}(\.\d{1,3})?$/);
 export const notes = z.string().trim().max(4000).optional();
 export const text = (max: number) => z.string().trim().min(1).max(max);
 
+export function pagination(query: Record<string, unknown>, defaultLimit = 50) {
+  return parse(z.object({
+    limit: z.coerce.number().int().min(1).max(200).default(defaultLimit),
+    offset: z.coerce.number().int().min(0).max(100000).default(0),
+  }), query);
+}
+
 export function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
   if (!result.success) throw new BadRequestException(result.error.issues.map(i => ({ campo: i.path.join('.'), detalle: i.message })));

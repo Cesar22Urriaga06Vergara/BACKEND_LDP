@@ -1,7 +1,7 @@
-import { Body, ConflictException, Controller, Get, Param, ParseIntPipe, Post, Put } from '@nestjs/common';
+import { Body, ConflictException, Controller, Get, Param, ParseIntPipe, Post, Put, Query } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
-import { count, id, notes, one, parse, quantity, requireVersion, rows, text } from '../../http';
+import { count, id, notes, one, pagination, parse, quantity, requireVersion, rows, text } from '../../http';
 import { CurrentActor, Roles } from '../acceso/session';
 import type { Actor } from '../acceso/session';
 import { audit } from '../auditoria/audit';
@@ -11,7 +11,12 @@ import { Compromisos } from './compromisos.entity';
 import { Movimientos } from './movimientos.entity';
 import { Rutas } from './rutas.entity';
 
-const ruta = z.strictObject({ nombre: text(160), fecha: z.iso.date() });
+const ruta = z.strictObject({
+  nombre: text(160),
+  tipo: z.enum(['RECOGIDA', 'ENTREGA']).default('RECOGIDA'),
+  fecha: z.iso.date(),
+  hora_estimada: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/).optional(),
+});
 const compromiso = z.strictObject({
   ruta_id: id.optional(), salida_prevista: z.iso.date(), entrega_prevista: z.iso.date(), version: count,
 }).refine(p => p.salida_prevista <= p.entrega_prevista, 'La salida debe ser anterior o igual a la entrega.');
@@ -27,8 +32,9 @@ export class DespachoController {
   constructor(private readonly db: DataSource) {}
 
   @Get('rutas')
-  listar() {
-    return rows(this.db.manager, 'SELECT id, nombre, fecha FROM rutas ORDER BY fecha DESC, id DESC LIMIT 100');
+  listar(@Query() query: Record<string, unknown>) {
+    const { limit, offset } = pagination(query, 100);
+    return rows(this.db.manager, 'SELECT id, nombre, tipo, fecha, hora_estimada FROM rutas ORDER BY fecha DESC, id DESC LIMIT ? OFFSET ?', [limit, offset]);
   }
 
   @Post('rutas')
@@ -36,7 +42,9 @@ export class DespachoController {
   async crearRuta(@Body() body: unknown, @CurrentActor() actor: Actor) {
     const datos = parse(ruta, body);
     return this.db.transaction(async db => {
-      const insert = await db.insert(Rutas, { ...datos, programada_por: actor.id });
+      const insert = await db.insert(Rutas, {
+        ...datos, hora_estimada: datos.hora_estimada ?? null, programada_por: actor.id,
+      });
       const id = Number(insert.identifiers[0].id);
       await audit(db, actor.id, 'CREAR_RUTA', 'ruta', id, datos);
       return { id };
@@ -63,10 +71,13 @@ export class DespachoController {
   }
 
   @Post('actas/:acta/lineas/:linea/movimientos')
-  @Roles('FISICO')
+  @Roles('FISICO', 'RUTAS')
   mover(@Param('acta', ParseIntPipe) actaId: number, @Param('linea', ParseIntPipe) lineaId: number,
     @Body() body: unknown, @CurrentActor() actor: Actor) {
     const { version, ...datos } = parse(movimiento, body);
+    if (actor.rol === 'RUTAS' && datos.tipo !== 'ENTREGA') {
+      throw new ConflictException('Logística solo registra la entrega final al cliente; ingreso y salida de planta corresponden a Despacho.');
+    }
     return this.db.transaction(async db => {
       const acta = await lockActa(db, actaId);
       requireVersion(acta.version, version);

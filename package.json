@@ -8,8 +8,10 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test dist/http.test.js dist/modules/acceso/session.test.js",
+    "test": "npm run build && node --test dist/http.test.js dist/modules/acceso/session.test.js dist/modules/documentos/plantillas.test.js",
+    "test:integration": "npm run build && node --test dist/integration.test.js",
     "dev": "npm run build && npm start",
+    "start:dev": "npm run build && npm run migrate && npm start",
     "start": "node dist/main.js",
     "migrate": "npm run build && typeorm migration:run -d dist/database/data-source.js",
     "import:catalogo": "npm run build && node dist/database/import-catalogo.js",

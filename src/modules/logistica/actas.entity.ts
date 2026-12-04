@@ -6,6 +6,7 @@ export const Actas = new EntitySchema<{
   cliente_id: number;
   subcliente_id: number | null;
   contrato_id: number | null;
+  segmento_codigo: string | null;
   recibido_en: Date;
   recibido_por: number;
   entregado_cliente_por: string | null;
@@ -14,6 +15,7 @@ export const Actas = new EntitySchema<{
   empaque: boolean;
   transporte: boolean;
   estado: 'RECIBIDA' | 'EN_PLANTA' | 'EN_DESPACHO' | 'ENTREGADA';
+  salida_prevista_planta: string | null;
   version: number;
 }>({
   name: 'actas',
@@ -23,6 +25,7 @@ export const Actas = new EntitySchema<{
     cliente_id: {"type":"int","unsigned":true},
     subcliente_id: {"type":"int","unsigned":true,"nullable":true},
     contrato_id: {"type":"int","unsigned":true,"nullable":true},
+    segmento_codigo: {"type":"varchar","length":40,"nullable":true},
     recibido_en: {"type":"datetime","precision":3},
     recibido_por: {"type":"int","unsigned":true},
     entregado_cliente_por: {"type":"varchar","length":160,"nullable":true},
@@ -31,6 +34,7 @@ export const Actas = new EntitySchema<{
     empaque: {"type":"boolean","default":0},
     transporte: {"type":"boolean","default":0},
     estado: {"type":"enum","enum":["RECIBIDA","EN_PLANTA","EN_DESPACHO","ENTREGADA"]},
+    salida_prevista_planta: {"type":"date","nullable":true},
     version: {"type":"int","unsigned":true,"default":1},
   },
   indices: [

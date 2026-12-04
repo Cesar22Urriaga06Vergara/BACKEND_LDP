@@ -1,10 +1,51 @@
 import PDFDocument from 'pdfkit';
 import { PDFDocument as PdfVector } from 'pdf-lib';
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { execFile } from 'node:child_process';
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { promisify } from 'node:util';
 import { Workbook } from 'exceljs';
 import type { Formato, Tabla } from './formato';
 import { formatos } from './formato';
+import { renderHtmlDocumento } from './plantillas';
+
+const execFileAsync = promisify(execFile);
+const CANDIDATOS_NAVEGADOR = [
+  process.env.CHROME_PATH,
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+].filter((p): p is string => Boolean(p));
+
+async function detectarNavegador(): Promise<string | null> {
+  for (const candidato of CANDIDATOS_NAVEGADOR) {
+    try { await access(candidato); return candidato; } catch { /* continuar */ }
+  }
+  return null;
+}
+
+async function exportarPdfHeadless(codigo: Formato, tablas: Tabla[], papel: Papel, info: InfoDocumento): Promise<Buffer | null> {
+  const browser = await detectarNavegador();
+  if (!browser) return null;
+  const dir = await mkdtemp(join(tmpdir(), 'ldp-pdf-'));
+  try {
+    const htmlPath = join(dir, 'doc.html');
+    const pdfPath = join(dir, 'doc.pdf');
+    const html = await renderHtmlDocumento(codigo, tablas, papel, info);
+    await writeFile(htmlPath, html, 'utf8');
+    await execFileAsync(browser, [
+      '--headless=new', '--disable-gpu', '--no-sandbox', '--no-pdf-header-footer',
+      `--print-to-pdf=${pdfPath}`, htmlPath,
+    ], { timeout: 25000 });
+    return await readFile(pdfPath);
+  } catch {
+    return null;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
 
 export type Papel = 'carta' | 'media-carta';
 const numeric = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 3 });
@@ -14,6 +55,8 @@ const activos = resolve(__dirname, '../../../assets');
 const verde = '#064852';
 
 export async function exportarPdf(codigo: Formato, tablas: Tabla[], papel: Papel, info: InfoDocumento): Promise<Buffer> {
+  const headless = await exportarPdfHeadless(codigo, tablas, papel, info);
+  if (headless) return headless;
   const spec = formatos[codigo];
   const doc = new PDFDocument({ size: papel === 'carta' ? 'LETTER' : [612, 396], margin: 28, autoFirstPage: false });
   const base = await new Promise<Buffer>((done, reject) => {

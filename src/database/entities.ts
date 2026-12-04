@@ -2,6 +2,7 @@ import { FormatosVersiones, SeriesDocumentales } from '../modules/documentos/for
 import { Actores } from '../modules/acceso/actores.entity';
 import { Clientes } from '../modules/clientes/clientes.entity';
 import { Subclientes } from '../modules/clientes/subclientes.entity';
+import { ClienteMateriales } from '../modules/clientes/cliente_materiales.entity';
 import { Contratos } from '../modules/clientes/contratos.entity';
 import { Segmentos } from '../modules/clientes/segmentos.entity';
 import { ClientesSegmentos } from '../modules/clientes/clientes_segmentos.entity';
@@ -13,6 +14,7 @@ import { Compromisos } from '../modules/despacho/compromisos.entity';
 import { AvanceLineas } from '../modules/produccion/avance_lineas.entity';
 import { Movimientos } from '../modules/despacho/movimientos.entity';
 import { Documentos } from '../modules/documentos/documentos.entity';
+import { FormatoEntity, FormatoVersionEntity, RegistroDocumentoEntity } from '../modules/documentos/motor-formatos.entity';
 import { Auditoria } from '../modules/auditoria/auditoria.entity';
 
-export const entities = [FormatosVersiones, SeriesDocumentales, Actores, Clientes, Subclientes, Contratos, Segmentos, ClientesSegmentos, Actas, ActaLineas, Ordenes, Rutas, Compromisos, AvanceLineas, Movimientos, Documentos, Auditoria];
+export const entities = [FormatosVersiones, SeriesDocumentales, FormatoEntity, FormatoVersionEntity, RegistroDocumentoEntity, Actores, Clientes, Subclientes, ClienteMateriales, Contratos, Segmentos, ClientesSegmentos, Actas, ActaLineas, Ordenes, Rutas, Compromisos, AvanceLineas, Movimientos, Documentos, Auditoria];
